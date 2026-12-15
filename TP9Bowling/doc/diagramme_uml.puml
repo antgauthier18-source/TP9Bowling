@@ -1,0 +1,63 @@
+@startuml diagramme_uml
+
+title Bowling - Diagramme de classes
+
+' Force une disposition claire et espace les éléments pour lire les nombres
+left to right direction
+skinparam nodesep 80
+skinparam ranksep 100
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classBackgroundColor White
+skinparam classBorderColor Black
+skinparam ArrowColor Black
+
+class PartieMonoJoueur {
+  - NOMBRE_DE_TOURS : int = 10 {static}
+  --
+  + PartieMonoJoueur()
+  + enregistreLancer(nombreDeQuillesAbattues : int) : boolean
+  + score() : int
+  + estTerminee() : boolean
+  + numeroTourCourant() : int
+  + numeroProchainLancer() : int
+  - tourCourant() : Tour
+}
+
+class Tour {
+  - NOMBRE_DE_QUILLES : int = 10 {static}
+  - LANCERS_MAX_DERNIER_TOUR : int = 3 {static}
+  - LANCERS_MAX_TOUR_ORDINAIRE : int = 2 {static}
+  - numero : int
+  - lancers : List<Integer>
+  --
+  + Tour(numero : int, tourSuivant : Tour)
+  + enregistreLancer(quillesAbattues : int) : boolean
+  + estTermine() : boolean
+  + score() : int
+  + numeroProchainLancer() : int
+  + getNumero() : int
+  - estDernierTour() : boolean
+  - estUnStrike() : boolean
+  - estUnSpare() : boolean
+  - sommeLancers() : int
+  - quillesDebout() : int
+  - bonus() : int
+  - sommeLancersSuivants(n : int) : int
+}
+
+' Association avec multiplicité et navigabilité (flèche)
+PartieMonoJoueur "1" *--> "10 {ordered}" Tour : - tours
+
+' Auto-association sur Tour
+Tour "1" --> "0..1" Tour : - tourSuivant
+
+note bottom of Tour
+  Le dernier tour est celui qui
+  n'a pas de tour suivant :
+  jusqu'à 3 lancers, pas de bonus.
+end note
+
+@enduml
